@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>~</title>
+  <link rel="stylesheet" href="newtab.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header / Status Bar -->
+  <header class="status-bar">
+    <div class="status-left">
+      <span class="hostname">nova</span>
+      <span class="separator">::</span>
+      <span id="session-name">main</span>
+      <button class="status-btn" id="quick-add-pane" title="add pane (Ctrl+Shift+A)">[+]</button>
+    </div>
+    <div class="status-center">
+      <span id="clock">--:--:--</span>
+    </div>
+    <div class="status-right">
+      <button class="status-btn" id="open-settings" title="settings (Ctrl+,)">[⚙]</button>
+      <span class="separator">|</span>
+      <span id="weather-brief">--°C</span>
+      <span class="separator">|</span>
+      <span id="uptime">up --:--</span>
+    </div>
+  </header>
+
+  <!-- Main Container - Tmux-like splits -->
+  <main class="terminal-container" id="terminal-container">
+    <!-- Panes will be dynamically generated -->
+  </main>
+
+  <!-- Config Modal -->
+  <div class="modal hidden" id="config-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">~/.config/nova/config</span>
+        <button class="modal-close" id="modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="config-section">
+          <h3>panes</h3>
+          <div id="pane-configs"></div>
+          <div class="config-actions">
+            <button class="btn btn-primary" id="add-pane">+ add pane</button>
+            <button class="btn btn-danger" id="reset-panes">↺ reset to defaults</button>
+          </div>
+        </div>
+        <div class="config-section">
+          <h3>appearance</h3>
+          <label>
+            <span>theme</span>
+            <select id="theme-select">
+              <option value="mocha">catppuccin-mocha</option>
+              <option value="macchiato">catppuccin-macchiato</option>
+              <option value="frappe">catppuccin-frappe</option>
+              <option value="latte">catppuccin-latte</option>
+            </select>
+          </label>
+        </div>
+        <div class="config-section">
+          <h3>shortcuts</h3>
+          <div class="shortcuts-list">
+            <div class="shortcut-item">
+              <kbd>Ctrl/Cmd + ,</kbd>
+              <span>open settings</span>
+            </div>
+            <div class="shortcut-item">
+              <kbd>Ctrl/Cmd + Shift + A</kbd>
+              <span>add new pane</span>
+            </div>
+            <div class="shortcut-item">
+              <kbd>Esc</kbd>
+              <span>close modals</span>
+            </div>
+            <div class="shortcut-item">
+              <kbd>drag ☰ handle</kbd>
+              <span>swap widgets between panes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Widget Selector Modal -->
+  <div class="modal hidden" id="widget-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">select widget</span>
+        <button class="modal-close" id="widget-modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="widget-grid" id="widget-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Widget Config Modal -->
+  <div class="modal hidden" id="widget-config-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title" id="widget-config-title">configure widget</span>
+        <button class="modal-close" id="widget-config-close">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="widget-config-form"></form>
+        <div class="config-actions">
+          <button type="button" class="btn btn-primary" id="widget-config-save">save</button>
+          <button type="button" class="btn" id="widget-config-cancel">cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/widgets/base.js"></script>
+  <script src="js/widgets/topsites.js"></script>
+  <script src="js/widgets/stocks.js"></script>
+  <script src="js/widgets/news.js"></script>
+  <script src="js/widgets/weather.js"></script>
+  <script src="js/widgets/clock.js"></script>
+  <script src="js/widgets/system.js"></script>
+  <script src="js/widgets/calendar.js"></script>
+  <script src="js/widgets/reddit.js"></script>
+  <script src="js/pane.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

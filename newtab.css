@@ -1,0 +1,1370 @@
+/* ============================================
+   Nova Tab - Terminal Style with Catppuccin
+   ============================================ */
+
+/* CSS Variables - Catppuccin Mocha (default) */
+:root {
+  --base: #1e1e2e;
+  --mantle: #181825;
+  --crust: #11111b;
+  --surface0: #313244;
+  --surface1: #45475a;
+  --surface2: #585b70;
+  --overlay0: #6c7086;
+  --overlay1: #7f849c;
+  --overlay2: #9399b2;
+  --subtext0: #a6adc8;
+  --subtext1: #bac2de;
+  --text: #cdd6f4;
+  --lavender: #b4befe;
+  --blue: #89b4fa;
+  --sapphire: #74c7ec;
+  --sky: #89dceb;
+  --teal: #94e2d5;
+  --green: #a6e3a1;
+  --yellow: #f9e2af;
+  --peach: #fab387;
+  --orange: #fab387;
+  --maroon: #eba0ac;
+  --red: #f38ba8;
+  --mauve: #cba6f7;
+  --pink: #f5c2e7;
+  --flamingo: #f2cdcd;
+  --rosewater: #f5e0dc;
+  
+  --font-mono: 'JetBrains Mono', 'SF Mono', Monaco, 'Cascadia Code', monospace;
+  --font-size: 13px;
+  --line-height: 1.5;
+  --border: 1px solid var(--surface0);
+}
+
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-mono);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  background: var(--base);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--mantle);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface1);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--surface2);
+}
+
+/* ============================================
+   Status Bar (Header)
+   ============================================ */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+  background: var(--mantle);
+  border-bottom: var(--border);
+  color: var(--subtext0);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.status-left,
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.status-btn {
+  background: transparent;
+  border: none;
+  color: var(--overlay0);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: all 0.15s;
+}
+
+.status-btn:hover {
+  color: var(--text);
+  background: var(--surface0);
+}
+
+.hostname {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.separator {
+  color: var(--overlay0);
+}
+
+#clock {
+  color: var(--text);
+}
+
+#weather-brief {
+  color: var(--yellow);
+}
+
+#uptime {
+  color: var(--blue);
+}
+
+/* ============================================
+   Terminal Container (Main Area)
+   ============================================ */
+
+.terminal-container {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+/* ============================================
+   Pane (Tmux-like split with stacked widgets)
+   ============================================ */
+
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--base);
+  min-width: 200px;
+  overflow: hidden;
+}
+
+.pane.drag-over {
+  background: rgba(180, 190, 254, 0.05);
+}
+
+.pane:not(:last-child) {
+  border-right: var(--border);
+}
+
+.pane-widgets-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 4px;
+  gap: 4px;
+  position: relative;
+  min-height: 0;
+}
+
+.widget-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 60px;
+  border: 1px solid var(--surface0);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.widget-wrapper:hover {
+  border-color: var(--surface1);
+}
+
+.widget-wrapper.drop-above {
+  border-top: 2px solid var(--lavender);
+  box-shadow: 0 -4px 12px rgba(180, 190, 254, 0.2);
+}
+
+.widget-wrapper.drop-below {
+  border-bottom: 2px solid var(--lavender);
+  box-shadow: 0 4px 12px rgba(180, 190, 254, 0.2);
+}
+
+.pane-drop-target {
+  background: rgba(180, 190, 254, 0.1);
+  box-shadow: inset 0 0 60px rgba(180, 190, 254, 0.15);
+}
+
+.pane-drop-target .pane-widgets-container::after {
+  content: 'drop here';
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: var(--lavender);
+  color: var(--base);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* Pane Resizer */
+.pane-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.pane-resizer:hover,
+.pane-resizer.resizing {
+  background: var(--lavender);
+}
+
+/* Pane Controls (shown on hover) */
+.pane-controls {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 5;
+}
+
+.pane:hover .pane-controls {
+  opacity: 1;
+}
+
+.pane-btn {
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: var(--surface0);
+  color: var(--subtext0);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pane-btn:hover {
+  background: var(--surface1);
+  color: var(--text);
+}
+
+/* ============================================
+   Widget Base Styles
+   ============================================ */
+
+.widget {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.widget.collapsed {
+  flex: 0 0 auto;
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--mantle);
+  border-bottom: var(--border);
+  flex-shrink: 0;
+  cursor: grab;
+  user-select: none;
+}
+
+.widget-header:active {
+  cursor: grabbing;
+}
+
+.widget-icon {
+  color: var(--lavender);
+  font-size: 14px;
+}
+
+.widget-name {
+  flex: 1;
+  color: var(--subtext1);
+  font-weight: 500;
+  text-transform: lowercase;
+}
+
+.widget-config-btn {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.widget:hover .widget-config-btn {
+  opacity: 1;
+}
+
+.widget-config-btn:hover {
+  color: var(--lavender);
+}
+
+/* Widget Resize Handle */
+.widget-resize-handle {
+  height: 6px;
+  background: transparent;
+  cursor: ns-resize;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.widget-resize-handle::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 3px;
+  background: var(--surface1);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.widget-wrapper:hover .widget-resize-handle::before {
+  opacity: 1;
+}
+
+.widget-resize-handle:hover::before,
+.widget-resize-handle.resizing::before {
+  background: var(--lavender);
+  opacity: 1;
+}
+
+.widget-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.widget-btn {
+  border: none;
+  background: transparent;
+  color: var(--overlay0);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.widget-btn:hover {
+  color: var(--text);
+}
+
+.widget-content {
+  flex: 1;
+  overflow: auto;
+  padding: 4px 0;
+}
+
+.widget-loading,
+.widget-empty,
+.widget-error {
+  padding: 20px;
+  text-align: center;
+  color: var(--overlay1);
+}
+
+.widget-error {
+  color: var(--red);
+}
+
+.spinner {
+  display: inline-block;
+  animation: spin 1s steps(8) infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   Top Sites Widget
+   ============================================ */
+
+.site-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  text-decoration: none;
+  color: var(--text);
+  border-radius: 4px;
+  transition: background 0.1s;
+}
+
+.site-item:hover {
+  background: var(--surface0);
+}
+
+.site-index {
+  color: var(--overlay0);
+  font-size: 11px;
+  min-width: 20px;
+  text-align: right;
+}
+
+.site-favicon {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+}
+
+.site-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-domain {
+  color: var(--overlay0);
+  font-size: 11px;
+}
+
+/* ============================================
+   Stocks Widget
+   ============================================ */
+
+.stock-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.stock-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--surface0);
+}
+
+.stock-item:last-child {
+  border-bottom: none;
+}
+
+.stock-symbol {
+  font-weight: 600;
+  color: var(--subtext1);
+  min-width: 50px;
+}
+
+.stock-price {
+  color: var(--text);
+}
+
+.stock-change {
+  font-size: 12px;
+}
+
+.stock-item.positive .stock-change {
+  color: var(--green);
+}
+
+.stock-item.negative .stock-change {
+  color: var(--red);
+}
+
+/* ============================================
+   News Widget
+   ============================================ */
+
+.news-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.news-item {
+  display: flex;
+  gap: 8px;
+  padding: 6px 8px;
+  text-decoration: none;
+  color: var(--text);
+  border-bottom: 1px solid var(--surface0);
+  transition: background 0.1s;
+}
+
+.news-item:last-child {
+  border-bottom: none;
+}
+
+.news-item:hover {
+  background: var(--surface0);
+}
+
+.news-index {
+  color: var(--overlay0);
+  font-size: 11px;
+  min-width: 20px;
+  flex-shrink: 0;
+}
+
+.news-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.news-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.news-meta {
+  font-size: 11px;
+  color: var(--overlay0);
+}
+
+/* ============================================
+   Weather Widget
+   ============================================ */
+
+.weather-main {
+  text-align: center;
+  padding: 16px 0;
+  border-bottom: var(--border);
+}
+
+.weather-temp-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.weather-icon-large {
+  font-size: 32px;
+}
+
+.temp-value {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.weather-desc {
+  color: var(--subtext0);
+  text-transform: lowercase;
+  margin-top: 4px;
+}
+
+.weather-location {
+  font-size: 12px;
+  color: var(--overlay0);
+  margin-top: 2px;
+}
+
+.weather-details {
+  padding: 12px;
+}
+
+.weather-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+.weather-row span:first-child {
+  color: var(--overlay0);
+}
+
+.weather-row span:last-child {
+  color: var(--subtext1);
+}
+
+/* Weather Weekly View */
+.weather-location-header {
+  text-align: center;
+  padding: 8px;
+  color: var(--overlay0);
+  font-size: 12px;
+  border-bottom: 1px solid var(--surface0);
+}
+
+.weather-weekly {
+  display: flex;
+  flex-direction: column;
+}
+
+.weather-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--surface0);
+}
+
+.weather-day:last-child {
+  border-bottom: none;
+}
+
+.weather-day.today {
+  background: rgba(180, 190, 254, 0.1);
+}
+
+.weather-day.today .day-name {
+  color: var(--lavender);
+  font-weight: 600;
+}
+
+.day-name {
+  width: 50px;
+  text-transform: lowercase;
+  color: var(--subtext0);
+  font-size: 12px;
+}
+
+.day-icon {
+  width: 24px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.day-temps {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.day-high {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.day-low {
+  color: var(--overlay0);
+}
+
+.day-rain {
+  font-size: 11px;
+  color: var(--blue);
+  min-width: 45px;
+  text-align: right;
+}
+
+/* ============================================
+   System Widget
+   ============================================ */
+
+.system-info {
+  padding: 12px;
+}
+
+.system-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 12px;
+}
+
+.system-label {
+  color: var(--overlay0);
+  text-transform: lowercase;
+}
+
+.system-value {
+  color: var(--subtext1);
+  font-family: var(--font-mono);
+}
+
+.memory-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--surface0);
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.memory-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--yellow), var(--red));
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* ============================================
+   Reddit Widget
+   ============================================ */
+
+.reddit-header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--mantle);
+  border-bottom: var(--border);
+  font-size: 11px;
+}
+
+.reddit-sort {
+  color: var(--lavender);
+  text-transform: lowercase;
+  font-weight: 500;
+}
+
+.reddit-visit {
+  color: var(--overlay0);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.reddit-visit:hover {
+  color: var(--text);
+}
+
+.reddit-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.reddit-post {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--surface0);
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.15s;
+}
+
+.reddit-post:last-child {
+  border-bottom: none;
+}
+
+.reddit-post:hover {
+  background: var(--surface0);
+}
+
+.reddit-post.stickied {
+  background: rgba(249, 226, 175, 0.1);
+}
+
+.reddit-post.stickied .reddit-title {
+  color: var(--green);
+}
+
+.reddit-post.nsfw .nsfw-badge {
+  background: var(--red);
+  color: var(--base);
+  padding: 0 4px;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.reddit-votes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 32px;
+  gap: 2px;
+}
+
+.vote-arrow {
+  color: var(--orange);
+  font-size: 10px;
+}
+
+.vote-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--subtext0);
+}
+
+.reddit-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reddit-title {
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.reddit-badge {
+  margin-right: 4px;
+}
+
+.reddit-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--overlay0);
+  flex-wrap: wrap;
+}
+
+.reddit-domain {
+  color: var(--blue);
+}
+
+.reddit-separator {
+  color: var(--surface2);
+}
+
+.reddit-author {
+  color: var(--subtext0);
+}
+
+.reddit-time {
+  color: var(--overlay0);
+}
+
+.reddit-comments {
+  color: var(--teal);
+}
+
+.reddit-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  object-fit: cover;
+  margin-right: 4px;
+}
+
+/* ============================================
+   Calendar Widget
+   ============================================ */
+
+.calendar-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-event {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--surface0);
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.15s;
+}
+
+.calendar-event:last-child {
+  border-bottom: none;
+}
+
+.calendar-event:hover {
+  background: var(--surface0);
+}
+
+.calendar-event.happening {
+  background: rgba(166, 227, 161, 0.1);
+  border-left: 2px solid var(--green);
+}
+
+.calendar-event.past {
+  opacity: 0.5;
+}
+
+.calendar-event-time {
+  font-size: 11px;
+  color: var(--lavender);
+  text-transform: lowercase;
+}
+
+.calendar-event-title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-event-location {
+  font-size: 11px;
+  color: var(--overlay0);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 150px;
+  gap: 16px;
+  padding: 20px;
+  text-align: center;
+}
+
+.calendar-auth p {
+  color: var(--overlay0);
+  font-size: 12px;
+}
+
+/* ============================================
+   Clock Widget
+   ============================================ */
+
+.clock-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 150px;
+}
+
+.clock-time {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -1px;
+}
+
+.clock-date {
+  font-size: 14px;
+  color: var(--subtext0);
+  text-transform: lowercase;
+  margin-top: 8px;
+}
+
+/* ============================================
+   Modals
+   ============================================ */
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: var(--mantle);
+  border: var(--border);
+  border-radius: 8px;
+  min-width: 400px;
+  max-width: 600px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: var(--border);
+}
+
+.modal-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.modal-close {
+  border: none;
+  background: transparent;
+  color: var(--overlay0);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.modal-close:hover {
+  color: var(--red);
+}
+
+.modal-body {
+  padding: 16px;
+  overflow: auto;
+}
+
+/* Config Sections */
+.config-section {
+  margin-bottom: 20px;
+}
+
+.config-section h3 {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--overlay1);
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.config-pane-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--surface0);
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.config-pane-num {
+  color: var(--overlay0);
+  font-size: 11px;
+  min-width: 20px;
+}
+
+.config-pane-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.config-pane-size {
+  color: var(--lavender);
+  font-size: 11px;
+}
+
+.config-pane-widgets {
+  color: var(--subtext1);
+  font-size: 12px;
+}
+
+.config-pane-remove {
+  border: none;
+  background: transparent;
+  color: var(--overlay0);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.config-pane-remove:hover {
+  color: var(--red);
+}
+
+.btn {
+  padding: 8px 16px;
+  background: var(--surface1);
+  border: none;
+  border-radius: 4px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--surface2);
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: var(--base);
+}
+
+.btn-primary:hover {
+  background: var(--sapphire);
+}
+
+.btn-danger {
+  background: var(--surface0);
+  color: var(--red);
+}
+
+.btn-danger:hover {
+  background: var(--red);
+  color: var(--base);
+}
+
+.config-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Widget Config Form */
+#widget-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 12px;
+  color: var(--subtext0);
+  text-transform: lowercase;
+}
+
+.form-field input,
+.form-field select {
+  padding: 8px 12px;
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  border-color: var(--lavender);
+}
+
+.form-field input::placeholder {
+  color: var(--overlay0);
+}
+
+.form-field .hint {
+  font-size: 11px;
+  color: var(--overlay0);
+}
+
+/* Shortcuts list */
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shortcut-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--surface0);
+  border-radius: 4px;
+}
+
+.shortcut-item kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 8px;
+  background: var(--surface1);
+  border-radius: 3px;
+  color: var(--text);
+}
+
+.shortcut-item span {
+  color: var(--subtext0);
+  font-size: 12px;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+label span {
+  color: var(--subtext0);
+}
+
+select {
+  padding: 6px 12px;
+  background: var(--surface0);
+  border: var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+select:focus {
+  outline: none;
+  border-color: var(--lavender);
+}
+
+/* Widget Selector Grid */
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.widget-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--surface0);
+  border: var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.widget-option:hover {
+  background: var(--surface1);
+  border-color: var(--lavender);
+}
+
+.widget-option-name {
+  font-weight: 600;
+  color: var(--text);
+  text-transform: lowercase;
+}
+
+.widget-option-desc {
+  font-size: 11px;
+  color: var(--overlay0);
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+
+@media (max-width: 768px) {
+  .terminal-container {
+    flex-direction: column;
+  }
+  
+  .pane:not(:last-child) {
+    border-right: none;
+    border-bottom: var(--border);
+  }
+  
+  .pane-resizer {
+    display: none;
+  }
+  
+  .status-center {
+    position: static;
+    transform: none;
+  }
+  
+  .modal-content {
+    min-width: 90vw;
+    max-height: 90vh;
+  }
+}
+
+/* ============================================
+   Drag and Drop Styles
+   ============================================ */
+
+body.dragging {
+  cursor: grabbing;
+}
+
+.widget-wrapper {
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.widget-wrapper.dragging {
+  opacity: 0.4;
+  transform: scale(0.98);
+}
+
+.widget-header .widget-btn {
+  cursor: pointer;
+}
+
+/* Drop indicator */
+.drop-indicator {
+  height: 2px;
+  background: var(--lavender);
+  margin: 4px 0;
+  border-radius: 1px;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ============================================
+   Utility Classes
+   ============================================ */
+
+.hidden {
+  display: none !important;
+}
+
+.positive {
+  color: var(--green);
+}
+
+.negative {
+  color: var(--red);
+}

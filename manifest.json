@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Nova Tab",
+  "version": "2.0.0",
+  "description": "Terminal-style new tab with customizable widgets",
+  "permissions": [
+    "topSites",
+    "geolocation",
+    "storage",
+    "identity"
+  ],
+  "oauth2": {
+    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar.readonly"
+    ]
+  },
+  "host_permissions": [
+    "https://api.open-meteo.com/*",
+    "https://query1.finance.yahoo.com/*",
+    "https://hacker-news.firebaseio.com/*",
+    "https://www.google.com/s2/favicons/*",
+    "https://www.googleapis.com/calendar/v3/*"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
