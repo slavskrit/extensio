@@ -1,6 +1,6 @@
 # Screenshot Tests
 
-This directory contains visual regression tests for the Nova Tab extension using Puppeteer and Pixelmatch.
+This directory contains visual regression tests for the newtabio extension using Puppeteer and Pixelmatch.
 
 ## Running Tests Locally
 
@@ -74,7 +74,7 @@ const CONFIGS = [
     name: 'my-new-config', 
     setup: async (page) => {
       await page.evaluate(() => {
-        localStorage.setItem('nova-config', JSON.stringify({
+        localStorage.setItem('newtabio-config', JSON.stringify({
           // Your config here
         }));
       });

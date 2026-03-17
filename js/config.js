@@ -2,7 +2,7 @@
 // Configuration System
 // ============================================
 
-const CONFIG_KEY = 'nova-config';
+const CONFIG_KEY = 'newtabio-config';
 
 // Catppuccin Color Palettes
 const THEMES = {

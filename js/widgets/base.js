@@ -3,7 +3,7 @@
 // ============================================
 
 // Global drag state
-window._novaDragState = null;
+window._newtabioDragState = null;
 
 class BaseWidget {
   constructor(paneId, widgetId, config = {}) {
@@ -93,7 +93,7 @@ class BaseWidget {
       }
 
       // Set global drag state
-      window._novaDragState = {
+      window._newtabioDragState = {
         paneId: this.paneId,
         widgetId: this.widgetId,
         type: this.constructor.name,
@@ -101,7 +101,7 @@ class BaseWidget {
       
       // Also set data transfer (for cross-window, though we don't need it)
       e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', JSON.stringify(window._novaDragState));
+      e.dataTransfer.setData('text/plain', JSON.stringify(window._newtabioDragState));
       
       // Visual feedback
       const wrapper = this.element.closest('.widget-wrapper');
@@ -109,7 +109,7 @@ class BaseWidget {
       document.body.classList.add('dragging');
       
       window.dispatchEvent(new CustomEvent('widget:dragstart', {
-        detail: window._novaDragState
+        detail: window._newtabioDragState
       }));
     });
 
@@ -121,7 +121,7 @@ class BaseWidget {
       document.body.classList.remove('dragging');
       
       // Clear global state
-      window._novaDragState = null;
+      window._newtabioDragState = null;
       
       // Clear all drop indicators
       document.querySelectorAll('.widget-wrapper').forEach(w => {

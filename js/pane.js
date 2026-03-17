@@ -128,7 +128,7 @@ class Pane {
   }
 
   getDragData() {
-    return window._novaDragState;
+    return window._newtabioDragState;
   }
 
   setupWidgetDropZone(wrapper, widgetId) {

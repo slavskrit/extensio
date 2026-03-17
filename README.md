@@ -1,4 +1,4 @@
-# Nova Tab v2 🖥️
+# newtabio 🐱
 
 A terminal-inspired new tab page for Chrome with customizable widgets, tmux-like panes, and Catppuccin color schemes.
 
@@ -104,7 +104,7 @@ Edit CSS variables in `newtab.css` or modify `THEMES` object in `js/config.js`.
 ## File Structure
 
 ```
-nova-tab/
+newtabio/
 ├── manifest.json
 ├── newtab.html
 ├── newtab.css

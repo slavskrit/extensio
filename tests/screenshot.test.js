@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Screenshot comparison tests for Nova Tab extension
+ * Screenshot comparison tests for newtabio extension
  * 
  * This script:
  * 1. Loads the extension as an unpacked extension in Puppeteer
@@ -39,7 +39,7 @@ const CONFIGS = [
   { name: 'default', setup: null },
   { name: 'dark-theme', setup: async (page) => {
     await page.evaluate(() => {
-      localStorage.setItem('nova-config', JSON.stringify({
+      localStorage.setItem('newtabio-config', JSON.stringify({
         theme: 'mocha',
         panes: [
           { id: 'pane-0', size: 33.33, widgets: [{ id: 'w1', type: 'clock', config: {} }] },
@@ -51,7 +51,7 @@ const CONFIGS = [
   }},
   { name: 'light-theme', setup: async (page) => {
     await page.evaluate(() => {
-      localStorage.setItem('nova-config', JSON.stringify({
+      localStorage.setItem('newtabio-config', JSON.stringify({
         theme: 'latte',
         panes: [
           { id: 'pane-0', size: 33.33, widgets: [{ id: 'w1', type: 'clock', config: {} }] },
