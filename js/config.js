@@ -140,13 +140,6 @@ const WIDGET_REGISTRY = {
     defaultConfig: { symbols: ['AAPL', 'GOOGL', 'MSFT', 'TSLA', 'NVDA'] },
     class: 'StocksWidget',
   },
-  news: {
-    id: 'news',
-    name: 'news',
-    description: 'top headlines',
-    defaultConfig: { category: 'general', limit: 10 },
-    class: 'NewsWidget',
-  },
   weather: {
     id: 'weather',
     name: 'weather',
@@ -160,6 +153,22 @@ const WIDGET_REGISTRY = {
     description: 'digital clock & date',
     defaultConfig: { showSeconds: true, format: '24h' },
     class: 'ClockWidget',
+  },
+  worldclock: {
+    id: 'worldclock',
+    name: 'world-clock',
+    description: 'multi-timezone horizontal clock',
+    defaultConfig: {
+      timezones: [
+        { name: 'mtv', zone: 'America/Los_Angeles' },
+        { name: 'dub', zone: 'Europe/Dublin' },
+        { name: 'moscow', zone: 'Europe/Moscow' },
+        { name: 'michigan', zone: 'America/Detroit' },
+      ],
+      showSeconds: false,
+      format: '24h',
+    },
+    class: 'WorldClockWidget',
   },
   system: {
     id: 'system',
@@ -193,8 +202,8 @@ const DEFAULT_CONFIG = {
       id: 'pane-2',
       size: 33.34,
       widgets: [
-        { id: 'widget-2-0', type: 'news', config: { category: 'technology', limit: 10 } },
-        { id: 'widget-2-1', type: 'weather', config: {} },
+        { id: 'widget-2-0', type: 'reddit', config: { subreddit: 'technology', sort: 'hot' } },
+        { id: 'widget-2-1', type: 'weather', config: { view: 'weekly' } },
       ],
     },
   ],

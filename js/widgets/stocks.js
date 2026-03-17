@@ -99,6 +99,31 @@ class StocksWidget extends BaseWidget {
 
     this.contentEl.innerHTML = `<div class="stock-list">${html}</div>`;
   }
+
+  // Configuration UI fields
+  getConfigFields() {
+    return [
+      {
+        name: 'symbols',
+        type: 'text',
+        label: 'stock symbols',
+        placeholder: 'e.g., AAPL, GOOGL, MSFT, TSLA',
+        hint: 'comma-separated list of stock symbols',
+      },
+    ];
+  }
+
+  // Override updateConfig to handle symbols string
+  updateConfig(newConfig) {
+    if (newConfig.symbols && typeof newConfig.symbols === 'string') {
+      // Parse comma-separated string into array
+      newConfig.symbols = newConfig.symbols
+        .split(/[,\s]+/)  // Split by comma or whitespace
+        .map(s => s.trim().toUpperCase())
+        .filter(s => s.length > 0);
+    }
+    super.updateConfig(newConfig);
+  }
 }
 
 // Register widget

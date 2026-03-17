@@ -61,7 +61,29 @@ class Pane {
     const wrapper = document.createElement('div');
     wrapper.className = 'widget-wrapper';
     wrapper.dataset.widgetId = widgetConfig.id;
-    wrapper.style.flex = '1 1 auto';
+    
+    // Determine if this is the last widget in the pane
+    const totalWidgets = this.config.widgets.length;
+    const isLast = index === totalWidgets - 1;
+    
+    // Apply height: fixed pixel if set and not last, otherwise fill space
+    if (!isLast && widgetConfig.config?.height >= 100) {
+      wrapper.style.height = `${widgetConfig.config.height}px`;
+      wrapper.style.flex = '0 0 auto';
+      wrapper.style.overflowY = 'auto';
+    } else {
+      wrapper.style.flex = '1 1 auto';
+      wrapper.style.minHeight = '100px';
+    }
+    
+    // Add resizer handle if not the last widget
+    if (!isLast) {
+      const resizer = document.createElement('div');
+      resizer.className = 'widget-resizer';
+      resizer.title = 'drag to resize';
+      wrapper.appendChild(resizer);
+      this.setupWidgetResizer(resizer, wrapper, widgetConfig.id);
+    }
 
     let widget;
     switch (widgetDef.class) {
@@ -79,6 +101,9 @@ class Pane {
         break;
       case 'ClockWidget':
         widget = new ClockWidget(this.config.id, widgetConfig.id, widgetConfig.config);
+        break;
+      case 'WorldClockWidget':
+        widget = new WorldClockWidget(this.config.id, widgetConfig.id, widgetConfig.config);
         break;
       case 'SystemWidget':
         widget = new SystemWidget(this.config.id, widgetConfig.id, widgetConfig.config);
@@ -319,6 +344,46 @@ class Pane {
 
     const wrapper = this.element.querySelector(`[data-widget-id="${widgetId}"]`);
     if (wrapper) wrapper.remove();
+  }
+
+  setupWidgetResizer(resizer, wrapper, widgetId) {
+    let startY = 0;
+    let startHeight = 0;
+    let isResizing = false;
+
+    const onMouseDown = (e) => {
+      isResizing = true;
+      startY = e.clientY;
+      startHeight = wrapper.offsetHeight;
+      document.body.style.cursor = 'ns-resize';
+      resizer.classList.add('resizing');
+      document.body.style.userSelect = 'none';
+      e.preventDefault();
+    };
+
+    const onMouseMove = (e) => {
+      if (!isResizing) return;
+      const delta = e.clientY - startY;
+      const newHeight = Math.max(150, startHeight + delta);
+      wrapper.style.height = `${newHeight}px`;
+      wrapper.style.flex = '0 0 auto';
+    };
+
+    const onMouseUp = () => {
+      if (!isResizing) return;
+      isResizing = false;
+      document.body.style.cursor = '';
+      resizer.classList.remove('resizing');
+      document.body.style.userSelect = '';
+      
+      // Save height
+      const finalHeight = wrapper.offsetHeight;
+      config.updateWidgetConfig(this.config.id, widgetId, { height: finalHeight });
+    };
+
+    resizer.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
   }
 
   destroy() {

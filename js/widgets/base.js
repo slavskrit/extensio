@@ -48,7 +48,6 @@ class BaseWidget {
           <button class="widget-btn" data-action="remove" title="remove widget">×</button>
         </div>
       </div>
-      <div class="widget-resize-handle" title="drag to resize height"></div>
       <div class="widget-content">
         <div class="widget-loading"><span class="spinner">⠋</span> loading...</div>
       </div>
@@ -68,9 +67,6 @@ class BaseWidget {
 
     // Setup drag and drop
     this.setupDragAndDrop();
-    
-    // Setup resize handle
-    this.setupResizeHandle();
 
     // Initial load
     this.refresh();
@@ -234,24 +230,38 @@ class BaseWidget {
       isResizing = true;
       startY = e.clientY;
       startHeight = wrapper.offsetHeight;
+      
+      // Prevent text selection
       document.body.style.cursor = 'ns-resize';
+      document.body.style.userSelect = 'none';
+      document.body.style.webkitUserSelect = 'none';
       handle.classList.add('resizing');
+      
       e.preventDefault();
       e.stopPropagation();
+      return false;
     });
 
     const onMouseMove = (e) => {
       if (!isResizing) return;
+      
       const delta = e.clientY - startY;
       const newHeight = Math.max(100, startHeight + delta);
+      
       wrapper.style.height = `${newHeight}px`;
       wrapper.style.flex = '0 0 auto';
+      wrapper.style.minHeight = '100px';
+      
+      e.preventDefault();
     };
 
-    const onMouseUp = () => {
+    const onMouseUp = (e) => {
       if (!isResizing) return;
+      
       isResizing = false;
       document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.body.style.webkitUserSelect = '';
       handle.classList.remove('resizing');
       
       // Save height to config
@@ -263,9 +273,11 @@ class BaseWidget {
     document.addEventListener('mouseup', onMouseUp);
     
     // Apply saved height if exists
-    if (this.config.height) {
+    if (this.config.height && this.config.height >= 100) {
       wrapper.style.height = `${this.config.height}px`;
       wrapper.style.flex = '0 0 auto';
+      wrapper.style.minHeight = '100px';
+      wrapper.style.overflowY = 'auto';
     }
   }
 

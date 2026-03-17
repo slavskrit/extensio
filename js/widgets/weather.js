@@ -5,10 +5,10 @@
 class WeatherWidget extends BaseWidget {
   getDefaultConfig() {
     return { 
-      units: 'metric', // metric or imperial
-      refreshInterval: 600000, // 10 minutes
-      view: 'current', // 'current' or 'weekly'
-      days: 7, // for weekly view
+      units: 'metric',
+      refreshInterval: 600000,
+      view: 'current',
+      days: 7,
     };
   }
 
@@ -80,8 +80,37 @@ class WeatherWidget extends BaseWidget {
   }
 
   getLocationName(timezone) {
+    if (!timezone) return 'Local';
+    
+    const timezoneMap = {
+      'America/Los_Angeles': 'Pacific Time',
+      'America/Denver': 'Mountain Time',
+      'America/Chicago': 'Central Time',
+      'America/New_York': 'Eastern Time',
+      'America/Toronto': 'Toronto',
+      'America/Sao_Paulo': 'São Paulo',
+      'Europe/London': 'London',
+      'Europe/Paris': 'Paris',
+      'Europe/Berlin': 'Berlin',
+      'Europe/Moscow': 'Moscow',
+      'Asia/Dubai': 'Dubai',
+      'Asia/Kolkata': 'India',
+      'Asia/Bangkok': 'Bangkok',
+      'Asia/Singapore': 'Singapore',
+      'Asia/Shanghai': 'Shanghai',
+      'Asia/Tokyo': 'Tokyo',
+      'Asia/Seoul': 'Seoul',
+      'Australia/Sydney': 'Sydney',
+      'Pacific/Auckland': 'Auckland',
+    };
+    
+    if (timezoneMap[timezone]) return timezoneMap[timezone];
+    
     const parts = timezone.split('/');
-    return parts[parts.length - 1].replace(/_/g, ' ');
+    if (parts.length >= 2) {
+      return parts[parts.length - 1].replace(/_/g, ' ');
+    }
+    return timezone;
   }
 
   getMockData() {
@@ -113,17 +142,17 @@ class WeatherWidget extends BaseWidget {
 
   getWeatherIcon(code) {
     const icons = {
-      0: '☀', 1: '🌤', 2: '⛅', 3: '☁',
-      45: '🌫', 48: '🌫',
-      51: '🌦', 53: '🌦', 55: '🌧',
-      61: '🌧', 63: '🌧', 65: '🌧',
-      71: '🌨', 73: '🌨', 75: '❄',
-      77: '🌨',
-      80: '🌦', 81: '🌧', 82: '🌧',
-      85: '🌨', 86: '❄',
-      95: '⚡', 96: '⚡', 99: '⚡',
+      0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
+      45: '🌫️', 48: '🌫️',
+      51: '🌦️', 53: '🌦️', 55: '🌧️',
+      61: '🌧️', 63: '🌧️', 65: '🌧️',
+      71: '🌨️', 73: '🌨️', 75: '❄️',
+      77: '🌨️',
+      80: '🌦️', 81: '🌧️', 82: '🌧️',
+      85: '🌨️', 86: '❄️',
+      95: '⛈️', 96: '⛈️', 99: '⛈️',
     };
-    return icons[code] || '☁';
+    return icons[code] || '☁️';
   }
 
   getWeatherDesc(code) {
@@ -187,38 +216,79 @@ class WeatherWidget extends BaseWidget {
   }
 
   renderWeeklyView(data) {
-    const unit = this.config.units === 'metric' ? '°C' : '°F';
     const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     
-    const html = data.daily.time.map((dateStr, i) => {
-      const date = new Date(dateStr);
-      const dayName = i === 0 ? 'today' : days[date.getDay()];
-      const icon = this.getWeatherIcon(data.daily.weather_code[i]);
+    // Find min/max temps for scaling
+    const allTemps = [...data.daily.temperature_2m_max, ...data.daily.temperature_2m_min];
+    const minTemp = Math.min(...allTemps);
+    const maxTemp = Math.max(...allTemps);
+    const tempRange = maxTemp - minTemp || 1;
+    
+    // Build ASCII-style chart
+    const rows = [];
+    const numRows = 6;
+    
+    // Header row with temps
+    const headerRow = data.daily.time.map((dateStr, i) => {
       const max = Math.round(data.daily.temperature_2m_max[i]);
-      const min = Math.round(data.daily.temperature_2m_min[i]);
-      const rainProb = data.daily.precipitation_probability_max[i];
-      
-      return `
-        <div class="weather-day ${i === 0 ? 'today' : ''}">
-          <span class="day-name">${dayName}</span>
-          <span class="day-icon">${icon}</span>
-          <span class="day-temps">
-            <span class="day-high">${max}°</span>
-            <span class="day-low">${min}°</span>
-          </span>
-          ${rainProb > 0 ? `<span class="day-rain">💧 ${rainProb}%</span>` : ''}
-        </div>
-      `;
+      return `<span class="chart-temp-high">${max}°</span>`;
     }).join('');
-
+    rows.push(`<div class="chart-row chart-header">${headerRow}</div>`);
+    
+    // Emoji row
+    const emojiRow = data.daily.time.map((dateStr, i) => {
+      const icon = this.getWeatherIcon(data.daily.weather_code[i]);
+      return `<span class="chart-emoji">${icon}</span>`;
+    }).join('');
+    rows.push(`<div class="chart-row chart-emojis">${emojiRow}</div>`);
+    
+    // Low temps row
+    const lowRow = data.daily.time.map((dateStr, i) => {
+      const min = Math.round(data.daily.temperature_2m_min[i]);
+      return `<span class="chart-temp-low">${min}°</span>`;
+    }).join('');
+    rows.push(`<div class="chart-row chart-lows">${lowRow}</div>`);
+    
+    // Build vertical bars using emoji blocks
+    for (let row = numRows; row >= 1; row--) {
+      const rowTemp = minTemp + (tempRange * (row - 1) / numRows);
+      const line = data.daily.time.map((dateStr, i) => {
+        const max = data.daily.temperature_2m_max[i];
+        const min = data.daily.temperature_2m_min[i];
+        const rainProb = data.daily.precipitation_probability_max[i];
+        
+        // Determine what to show
+        if (rowTemp > max) {
+          return '<span class="chart-empty"> </span>';
+        } else if (rowTemp > (max + min) / 2) {
+          return `<span class="chart-block chart-hot">${rainProb > 30 ? '💧' : '█'}</span>`;
+        } else if (rowTemp > min) {
+          return `<span class="chart-block chart-warm">${rainProb > 30 ? '💧' : '▓'}</span>`;
+        } else {
+          return `<span class="chart-block chart-cold">${rainProb > 30 ? '💧' : '░'}</span>`;
+        }
+      }).join('');
+      rows.push(`<div class="chart-row">${line}</div>`);
+    }
+    
+    // Day names row
+    const dayRow = data.daily.time.map((dateStr, i) => {
+      const [year, month, day] = dateStr.split('-').map(Number);
+      const date = new Date(year, month - 1, day);
+      const isToday = date.getTime() === today.getTime();
+      const dayName = isToday ? 'today' : days[date.getDay()];
+      return `<span class="chart-day ${isToday ? 'today' : ''}">${dayName}</span>`;
+    }).join('');
+    rows.push(`<div class="chart-row chart-days">${dayRow}</div>`);
+    
     this.contentEl.innerHTML = `
-      <div class="weather-location-header">${data.location}</div>
-      <div class="weather-weekly">${html}</div>
+      <div class="weather-header">${data.location}</div>
+      <div class="weather-chart">${rows.join('')}</div>
     `;
   }
 
-  // Configuration UI fields
   getConfigFields() {
     return [
       {
@@ -247,7 +317,6 @@ class WeatherWidget extends BaseWidget {
           { value: 3, label: '3 days' },
           { value: 5, label: '5 days' },
           { value: 7, label: '7 days' },
-          { value: 10, label: '10 days' },
         ],
         showWhen: (config) => config.view === 'weekly',
       },

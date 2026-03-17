@@ -129,6 +129,42 @@ nova-tab/
 - **News**: [Hacker News API](https://github.com/HackerNews/API) (free)
 - **Favicons**: Google S2 service
 
+## Testing
+
+### Automated Tests (GitHub Actions)
+
+Every push and PR runs:
+- ✅ JavaScript syntax validation
+- ✅ Manifest.json validation
+- ✅ File structure checks
+- ✅ Unit tests
+- 📸 Screenshot regression tests
+
+### Running Tests Locally
+
+```bash
+# Install test dependencies
+npm install puppeteer pixelmatch pngjs
+
+# Run unit tests
+node tests/widgets.test.js
+
+# Run screenshot tests (requires Chrome)
+node tests/screenshot.test.js
+
+# Update baseline screenshots
+node tests/update-baselines.js
+```
+
+### Screenshot Testing
+
+Visual regression testing compares UI against baseline images:
+- **3 viewports**: Desktop, laptop, tablet
+- **Multiple configs**: Different themes and widget combinations
+- **1% threshold**: Fails if >1% pixels differ
+
+Baseline images stored in `tests/screenshots/baseline/`.
+
 ## Privacy
 
 - All data stored locally (localStorage)

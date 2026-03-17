@@ -402,17 +402,31 @@ class App {
     const fields = this.configuringWidget.getConfigFields();
     const newConfig = {};
     
-    // Get all form values
-    const formData = new FormData(form);
+    // Debug: log form HTML
+    console.log('Form HTML:', form.innerHTML);
     
+    // Get all form values using querySelector for reliability
     fields.forEach(field => {
-      const value = formData.get(field.name);
-      if (value !== null) {
+      const input = form.querySelector(`[name="${field.name}"]`);
+      if (input) {
+        let value = input.value;
+        console.log(`Field ${field.name}:`, value, '(type:', field.type + ')');
+        
+        // Convert value based on field type
         if (field.type === 'number') {
-          newConfig[field.name] = parseInt(value, 10) || field.min || 0;
-        } else {
-          newConfig[field.name] = value;
+          value = parseInt(value, 10) || field.min || 0;
+        } else if (field.name === 'limit') {
+          // Special case for limit - always convert to number
+          value = parseInt(value, 10) || 20;
+        } else if (value === 'true') {
+          value = true;
+        } else if (value === 'false') {
+          value = false;
         }
+        
+        newConfig[field.name] = value;
+      } else {
+        console.warn(`Field ${field.name} not found in form`);
       }
     });
     

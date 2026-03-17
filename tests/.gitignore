@@ -1,0 +1,10 @@
+# Test artifacts (don't commit these)
+screenshots/*.png
+!screenshots/baseline/*.png
+diffs/
+*.log
+
+# Node modules
+node_modules/
+package-lock.json
+package.json

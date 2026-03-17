@@ -182,11 +182,16 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: auto;
   padding: 4px;
   gap: 4px;
   position: relative;
-  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pane-widgets-container::-webkit-scrollbar {
+  display: none;
 }
 
 .widget-wrapper {
@@ -197,6 +202,13 @@ body {
   border-radius: 6px;
   overflow: hidden;
   transition: border-color 0.15s, box-shadow 0.15s;
+  position: relative;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.widget-wrapper::-webkit-scrollbar {
+  display: none;
 }
 
 .widget-wrapper:hover {
@@ -234,22 +246,88 @@ body {
   opacity: 0.9;
 }
 
+/* Widget Resizer (vertical between stacked widgets) */
+.widget-resizer {
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: var(--mantle);
+  border-top: 1px solid var(--surface0);
+  border-bottom: 1px solid var(--surface0);
+  cursor: ns-resize;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.widget-wrapper:hover .widget-resizer {
+  opacity: 1;
+}
+
+.widget-resizer::before {
+  content: '•••';
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--surface2);
+  transition: color 0.15s;
+}
+
+.widget-resizer:hover,
+.widget-resizer.resizing {
+  background: var(--surface0);
+  opacity: 1;
+}
+
+.widget-resizer:hover::before,
+.widget-resizer.resizing::before {
+  color: var(--lavender);
+}
+
 /* Pane Resizer */
 .pane-resizer {
   position: absolute;
   top: 0;
-  right: -3px;
-  width: 6px;
+  right: -4px;
+  width: 8px;
   height: 100%;
   cursor: col-resize;
-  z-index: 10;
-  background: transparent;
-  transition: background 0.15s;
+  z-index: 100;
+  background: var(--mantle);
+  border-left: 1px solid var(--surface0);
+  border-right: 1px solid var(--surface0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.pane-resizer::before {
+  content: '•••';
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--surface2);
+  opacity: 0.6;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.pane:hover .pane-resizer::before,
+.pane-resizer:hover::before,
+.pane-resizer.resizing::before {
+  opacity: 1;
+  color: var(--lavender);
 }
 
 .pane-resizer:hover,
 .pane-resizer.resizing {
-  background: var(--lavender);
+  background: var(--surface0);
+  border-color: var(--surface1);
 }
 
 /* Pane Controls (shown on hover) */
@@ -345,38 +423,6 @@ body {
 }
 
 /* Widget Resize Handle */
-.widget-resize-handle {
-  height: 6px;
-  background: transparent;
-  cursor: ns-resize;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.widget-resize-handle::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 30px;
-  height: 3px;
-  background: var(--surface1);
-  border-radius: 2px;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.widget-wrapper:hover .widget-resize-handle::before {
-  opacity: 1;
-}
-
-.widget-resize-handle:hover::before,
-.widget-resize-handle.resizing::before {
-  background: var(--lavender);
-  opacity: 1;
-}
-
 .widget-actions {
   display: flex;
   gap: 4px;
@@ -397,8 +443,14 @@ body {
 
 .widget-content {
   flex: 1;
-  overflow: auto;
   padding: 4px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.widget-content::-webkit-scrollbar {
+  display: none;
 }
 
 .widget-loading,
@@ -515,59 +567,6 @@ body {
 }
 
 /* ============================================
-   News Widget
-   ============================================ */
-
-.news-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.news-item {
-  display: flex;
-  gap: 8px;
-  padding: 6px 8px;
-  text-decoration: none;
-  color: var(--text);
-  border-bottom: 1px solid var(--surface0);
-  transition: background 0.1s;
-}
-
-.news-item:last-child {
-  border-bottom: none;
-}
-
-.news-item:hover {
-  background: var(--surface0);
-}
-
-.news-index {
-  color: var(--overlay0);
-  font-size: 11px;
-  min-width: 20px;
-  flex-shrink: 0;
-}
-
-.news-content {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.news-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.news-meta {
-  font-size: 11px;
-  color: var(--overlay0);
-}
-
-/* ============================================
    Weather Widget
    ============================================ */
 
@@ -625,7 +624,7 @@ body {
   color: var(--subtext1);
 }
 
-/* Weather Weekly View */
+/* Weather Weekly View - Bar Chart */
 .weather-location-header {
   text-align: center;
   padding: 8px;
@@ -634,66 +633,100 @@ body {
   border-bottom: 1px solid var(--surface0);
 }
 
-.weather-weekly {
+/* Weather Weekly Chart - Text/Emoji based */
+.weather-header {
+  text-align: center;
+  padding: 8px;
+  color: var(--overlay0);
+  font-size: 11px;
+  border-bottom: 1px solid var(--surface0);
+  font-family: var(--font-mono);
+}
+
+.weather-chart {
   display: flex;
   flex-direction: column;
-}
-
-.weather-day {
-  display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--surface0);
+  padding: 8px 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.1;
 }
 
-.weather-day:last-child {
-  border-bottom: none;
+.chart-row {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  gap: 2px;
 }
 
-.weather-day.today {
-  background: rgba(180, 190, 254, 0.1);
+.chart-row span {
+  flex: 1;
+  text-align: center;
+  min-width: 28px;
 }
 
-.weather-day.today .day-name {
-  color: var(--lavender);
+.chart-header {
+  margin-bottom: 4px;
+}
+
+.chart-temp-high {
+  color: var(--peach);
   font-weight: 600;
+  font-size: 11px;
 }
 
-.day-name {
-  width: 50px;
+.chart-emojis {
+  margin-bottom: 2px;
+}
+
+.chart-emoji {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.chart-lows {
+  margin-bottom: 6px;
+}
+
+.chart-temp-low {
+  color: var(--blue);
+  font-size: 11px;
+}
+
+.chart-block {
+  font-size: 14px;
+}
+
+.chart-hot {
+  color: var(--peach);
+}
+
+.chart-warm {
+  color: var(--yellow);
+}
+
+.chart-cold {
+  color: var(--blue);
+}
+
+.chart-empty {
+  color: transparent;
+}
+
+.chart-days {
+  margin-top: 4px;
+}
+
+.chart-day {
   text-transform: lowercase;
   color: var(--subtext0);
-  font-size: 12px;
+  font-size: 10px;
 }
 
-.day-icon {
-  width: 24px;
-  text-align: center;
-  font-size: 16px;
-}
-
-.day-temps {
-  flex: 1;
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.day-high {
-  color: var(--text);
-  font-weight: 500;
-}
-
-.day-low {
-  color: var(--overlay0);
-}
-
-.day-rain {
-  font-size: 11px;
-  color: var(--blue);
-  min-width: 45px;
-  text-align: right;
+.chart-day.today {
+  color: var(--lavender);
+  font-weight: 600;
 }
 
 /* ============================================
@@ -988,6 +1021,53 @@ body {
 }
 
 /* ============================================
+   World Clock Widget
+   ============================================ */
+
+.world-clock-display {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  height: 100%;
+  min-height: 80px;
+  padding: 8px 4px;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.world-clock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  min-width: 70px;
+  flex: 1;
+  text-align: center;
+}
+
+.world-clock-item:not(:last-child) {
+  border-right: 1px solid var(--surface0);
+}
+
+.world-clock-name {
+  font-size: 11px;
+  color: var(--overlay0);
+  text-transform: lowercase;
+  margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+
+.world-clock-time {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* ============================================
    Modals
    ============================================ */
 
@@ -1048,7 +1128,13 @@ body {
 
 .modal-body {
   padding: 16px;
-  overflow: auto;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.modal-body::-webkit-scrollbar {
+  display: none;
 }
 
 /* Config Sections */
@@ -1304,7 +1390,11 @@ select:focus {
   }
   
   .pane-resizer {
-    display: none;
+    width: 4px;
+  }
+  
+  .pane-resizer::before {
+    font-size: 6px;
   }
   
   .status-center {
